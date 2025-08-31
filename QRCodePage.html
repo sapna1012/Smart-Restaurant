@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator</title>
+    <link rel="stylesheet" href ="qrstyle.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+    <center>
+    <div class ="container">
+    <h1>Dream's Smart Restaurant </h1>
+    <button onclick="generateQR()">Scan the QR Code</button>
+        <div id="qrcode"></div>
+        
+    </div>
+    </center>
+    <script>
+        function generateQR(){
+    }
+        var qrCode = new QRCode(document.getElementById("qrcode"), {
+            text:"https://mbgg2tdv-5500.inc1.devtunnels.ms/RestName.html",
+            
+            width: 200,
+            height: 200
+        });
+    </script>
+</body>
+</html>

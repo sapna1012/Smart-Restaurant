@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Smart Restaurant</title>
+  <link href="admin.css" rel="stylesheet">
+  
+</head>
+<body>
+
+<div class="admin-container">
+  <h2>Admin Panel</h2>
+
+  <!-- Add/Edit Dish Form -->
+  <div class="form-group">
+    <label>Dish Name:</label>
+    <input type="text" id="dish-name" placeholder="Enter dish name">
+  </div>
+  <div class="form-group">
+    <label>Price (₹):</label>
+    <input type="number" id="dish-price" placeholder="Enter price">
+  </div>
+  <div class="form-group">
+    <label>Image URL:</label>
+    <input type="text" id="dish-img" placeholder="Enter image path">
+  </div>
+  <button class="btn" onclick="addOrUpdateDish()">Add / Update Dish</button>
+  <input type="hidden" id="edit-index" value="">
+
+  <!-- Menu Table -->
+  <table>
+    <thead>
+      <tr>
+        <th>Dish</th>
+        <th>Price</th>
+        <th>Image</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="admin-menu"></tbody>
+  </table>
+</div>
+
+<script>
+  let menu = JSON.parse(localStorage.getItem('restaurantMenu')) || [];
+
+  function saveMenu() {
+    localStorage.setItem('restaurantMenu', JSON.stringify(menu));
+    renderMenu();
+  }
+
+  function renderMenu() {
+    const tbody = document.getElementById('admin-menu');
+    tbody.innerHTML = '';
+    menu.forEach((dish, index) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${dish.name}</td>
+        <td>₹${dish.price}</td>
+        <td><img src="${dish.img}" alt="${dish.name}" style="width:50px; border-radius:5px;"></td>
+        <td>
+          <button class="edit-btn" onclick="editDish(${index})">Edit</button>
+          <button onclick="removeDish(${index})">Remove</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function addOrUpdateDish() {
+    const name = document.getElementById('dish-name').value.trim();
+    const price = parseFloat(document.getElementById('dish-price').value);
+    const img = document.getElementById('dish-img').value.trim();
+    const editIndex = document.getElementById('edit-index').value;
+
+    if (!name || !price || !img) {
+      alert('Please fill all fields');
+      return;
+    }
+
+    if (editIndex === '') {
+      // Add new dish
+      menu.push({ name, price, img });
+    } else {
+      // Update existing dish
+      menu[editIndex] = { name, price, img };
+      document.getElementById('edit-index').value = '';
+    }
+
+    saveMenu();
+    document.getElementById('dish-name').value = '';
+    document.getElementById('dish-price').value = '';
+    document.getElementById('dish-img').value = '';
+  }
+
+  function editDish(index) {
+    const dish = menu[index];
+    document.getElementById('dish-name').value = dish.name;
+    document.getElementById('dish-price').value = dish.price;
+    document.getElementById('dish-img').value = dish.img;
+    document.getElementById('edit-index').value = index;
+  }
+
+  function removeDish(index) {
+    if (confirm('Are you sure you want to remove this dish?')) {
+      menu.splice(index, 1);
+      saveMenu();
+    }
+  }
+
+  renderMenu();
+</script>
+</body>
+</html>

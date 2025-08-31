@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Restaurant Menu</title>
+
+<style>
+/* Menu styles omitted for brevity */
+.status { padding:3px 8px; border-radius:5px; color:white; font-weight:bold; }
+.Pending { background: gray; }
+.Preparing { background: orange; }
+.Ready { background: blue; }
+.Completed { background: green; }
+</style>
+</head>
+<body>
+
+<div class="menu-container">
+  <h2>Menu</h2>
+  <div class="menu-grid" id="menu-grid"></div>
+</div>
+
+<button onclick="openCartPopup()">🛒 Show Cart</button>
+
+<div id="cart-popup">
+  <h2>Your Cart</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Dish</th>
+        <th>Qty</th>
+        <th>Price</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="popup-cart-items"></tbody>
+  </table>
+  <div>Total: ₹<span id="popup-cart-total">0</span></div>
+  <button onclick="proceedToPayment()">💳 Pay Now</button>
+  <button onclick="closeCartPopup()">Close</button>
+</div>
+<div id="popup-overlay" onclick="closeCartPopup()"></div>
+
+<script>
+let menu = JSON.parse(localStorage.getItem('restaurantMenu')) || [];
+let customerId = localStorage.getItem('customerId');
+if(!customerId){
+  customerId = 'CUST_' + Date.now();
+  localStorage.setItem('customerId', customerId);
+}
+let cart = JSON.parse(localStorage.getItem('orderCart_'+customerId)) || {};
+
+// Render menu
+function renderMenu(){
+  const grid = document.getElementById('menu-grid');
+  grid.innerHTML = '';
+  menu.forEach(dish => {
+    const div = document.createElement('div');
+    div.className = 'menu-item';
+    div.innerHTML = `
+      <img src="${dish.img}" alt="${dish.name}">
+      <div class="dish-name">${dish.name}</div>
+      <div class="dish-price">₹${dish.price}</div>
+      <button onclick="addToCart('${dish.name}',${dish.price})">Order Now</button>
+    `;
+    grid.appendChild(div);
+  });
+}
+renderMenu();
+
+// Add to cart
+function addToCart(name, price){
+  if(cart[name]) cart[name].qty+=1;
+  else cart[name] = {qty:1, price:price, status:'Pending'};
+  localStorage.setItem('orderCart_'+customerId, JSON.stringify(cart));
+  renderCart();
+}
+
+// Remove from cart
+function removeFromCart(name){
+  delete cart[name];
+  localStorage.setItem('orderCart_'+customerId, JSON.stringify(cart));
+  renderCart();
+}
+
+// Render cart
+function renderCart(){
+  const tbody = document.getElementById('popup-cart-items');
+  const totalEl = document.getElementById('popup-cart-total');
+  tbody.innerHTML = '';
+  let total =0;
+  for(let dish in cart){
+    let item = cart[dish];
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${dish}</td>
+      <td>${item.qty}</td>
+      <td>₹${item.price * item.qty}</td>
+      <td><span class="status ${item.status}">${item.status}</span></td>
+      <td><button onclick="removeFromCart('${dish.replace(/'/g,"\\'")}')">❌</button></td>
+    `;
+    tbody.appendChild(tr);
+    total += item.price*item.qty;
+  }
+  totalEl.textContent = total;
+}
+
+// Cart popup
+function openCartPopup(){ renderCart(); document.getElementById('cart-popup').style.display='block'; document.getElementById('popup-overlay').style.display='block'; }
+function closeCartPopup(){ document.getElementById('cart-popup').style.display='none'; document.getElementById('popup-overlay').style.display='none'; }
+
+// Payment placeholder
+function proceedToPayment(){ alert('Redirecting to payment...'); }
+
+// Real-time update every 2 seconds
+setInterval(()=> {
+  cart = JSON.parse(localStorage.getItem('orderCart_'+customerId)) || {};
+  renderCart();
+},2000);
+</script>
+</body>
+</html>

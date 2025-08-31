@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Restaurant Menu</title>
+  <link href="menu.css" rel="stylesheet">
+  <style>
+    /* Toast styling */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%;
+      transform: translateX(-50%);
+      background: green; color: white; padding: 10px 20px; border-radius:5px;
+      font-weight: bold; z-index: 3000;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+  <div class="logo">Smart Restaurant</div>
+  <ul class="nav-links">
+    <li><a href="RestName.html">Home</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="AboutPage.html">About</a></li>
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleSidebar()">&#9776;</div>
+</div>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <ul>
+    <li><a href="RestName.html" onclick="toggleSidebar()">Home</a></li>
+    <li><a href="services.html" onclick="toggleSidebar()">Services</a></li>
+    <li><a href="AboutPage.html" onclick="toggleSidebar()">About</a></li>
+    <li><a href="menu.html" onclick="toggleSidebar()">Menu</a></li>
+    <li><a href="gallery.html" onclick="toggleSidebar()">Gallery</a></li>
+  </ul>
+</div>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- Menu Section -->
+<div class="menu-container">
+  <h2>Menu</h2>
+  <div class="menu-grid"></div>
+</div>
+
+<!-- Show Bill -->
+<div class="show-bill">
+  <button onclick="openCartPopup()">🛒 Show Bill</button>
+</div>
+
+<!-- Cart Popup -->
+<div id="cart-popup" style="display:none;">
+  <h2>Your Cart</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Qty</th>
+        <th>Price</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="popup-cart-items"></tbody>
+  </table>
+  <div class="cart-total">Total: ₹<span id="popup-cart-total">0</span></div>
+  <button onclick="proceedToPayment()" class="pay-btn">💳 Pay Now</button>
+  <button onclick="closeCartPopup()" class="close-btn">Close</button>
+</div>
+
+<!-- Popup Overlay -->
+<div id="popup-overlay" onclick="closeCartPopup()"></div>
+
+<script>
+  // ====== Sidebar Toggle ======
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('active');
+    document.getElementById('overlay').classList.toggle('active');
+  }
+
+  // ====== Load Menu from Admin ======
+  let menuItems = JSON.parse(localStorage.getItem('restaurantMenu')) || [];
+  const menuGrid = document.querySelector('.menu-grid');
+
+  function renderMenu() {
+    menuGrid.innerHTML = '';
+    menuItems.forEach(dish => {
+      const div = document.createElement('div');
+      div.classList.add('menu-item');
+      div.innerHTML = `
+        <img src="${dish.img}" alt="${dish.name}">
+        <div class="dish-name">${dish.name}</div>
+        <div class="dish-price">₹${dish.price}</div>
+        <button class="order-button" onclick="addToCart('${dish.name}', ${dish.price})">Order Now</button>
+      `;
+      menuGrid.appendChild(div);
+    });
+  }
+  renderMenu();
+
+  // ====== Cart System ======
+  let cart = JSON.parse(localStorage.getItem('orderCart')) || {};
+
+  function saveCart() {
+    localStorage.setItem('orderCart', JSON.stringify(cart));
+    renderPopupCart();
+  }
+
+  function addToCart(dishName, price) {
+    if(cart[dishName]){
+      cart[dishName].qty += 1;
+    } else {
+      cart[dishName] = {qty:1, price};
+    }
+    saveCart();
+    showToast(`✅ "${dishName}" added to cart`);
+  }
+
+  function removeFromCart(dishName){
+    delete cart[dishName];
+    saveCart();
+    showToast(`❌ "${dishName}" removed from cart`, true);
+  }
+
+  function renderPopupCart() {
+    const tbody = document.getElementById('popup-cart-items');
+    const totalEl = document.getElementById('popup-cart-total');
+    tbody.innerHTML = '';
+    let total = 0;
+    for(let dish in cart){
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${dish}</td>
+        <td>${cart[dish].qty}</td>
+        <td>₹${cart[dish].price * cart[dish].qty}</td>
+        <td><button onclick="removeFromCart('${dish.replace(/'/g,"\\'")}')">❌</button></td>
+      `;
+      tbody.appendChild(row);
+      total += cart[dish].price * cart[dish].qty;
+    }
+    totalEl.textContent = total;
+  }
+
+  function openCartPopup(){
+    renderPopupCart();
+    document.getElementById('cart-popup').style.display = 'block';
+    document.getElementById('popup-overlay').style.display = 'block';
+  }
+
+  function closeCartPopup(){
+    document.getElementById('cart-popup').style.display = 'none';
+    document.getElementById('popup-overlay').style.display = 'none';
+  }
+
+  function proceedToPayment(){
+    alert("Redirecting to payment page...");
+    window.location.href = "bill.html";
+  }
+
+  function showToast(message, isError=false){
+    const toast = document.createElement('div');
+    toast.textContent = message;
+    toast.className = 'toast';
+    toast.style.background = isError ? 'red' : 'green';
+    document.body.appendChild(toast);
+    setTimeout(()=>toast.remove(),2000);
+  }
+
+</script>
+
+</body>
+</html>
